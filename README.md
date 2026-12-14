@@ -452,30 +452,470 @@ result truncation, and rejection of destructive queries.
 Integrate these tools with an LLM through tool calling,
 allowing an AI agent to generate and execute SQL queries.
 
-## Protocols and Interoperability
+## Protocols, Interoperability and Agentic AI Architecture
 
-DataSentinel AI is designed to integrate standardized
-protocols for interoperable AI systems.
+DataSentinel AI is designed as a modular and interoperable
+multi-agent system, combining standardized communication
+protocols, intelligent orchestration, and advanced retrieval
+mechanisms.
 
-### Model Context Protocol (MCP)
+### 1. Target System Architecture
 
-MCP servers will expose SQL, data quality, and retrieval
-tools to AI agents through standardized interfaces.
+The following diagram represents the planned architecture
+of the complete system.
 
-### Agent-to-Agent Protocol (A2A)
+```mermaid
+flowchart TD
+    U[User] --> UI[Streamlit / FastAPI]
+    UI --> S[Supervisor Agent - LangGraph]
 
-A2A will enable independent agents to discover each other,
-delegate investigations, exchange results, and track tasks.
+    S <-->|A2A| SQL[SQL Agent]
+    S <-->|A2A| DQ[Data Quality Agent]
+    S <-->|A2A| RAG[RAG Agent]
 
-### Advanced Agent Capabilities
+    SQL <-->|MCP| MS[SQL MCP Server]
+    DQ <-->|MCP| MQ[Data Quality MCP Server]
+    RAG <-->|MCP| MR[Retrieval MCP Server]
 
-- ReAct agents and tool calling.
-- Stateful orchestration using LangGraph.
-- Context and memory management.
-- Agentic RAG with ChromaDB.
-- Knowledge Graph and graph-enhanced retrieval.
-- Evidence-based validation and self-correction.
-- Human-in-the-loop workflows.
+    MS --> DB[(SQLite / PostgreSQL)]
+    MQ --> LOG[Data and ETL Logs]
+    MR --> VDB[(ChromaDB)]
+    MR --> KG[Knowledge Graph]
+
+    S --> C[Critic Agent]
+    C --> V{Sufficient evidence?}
+
+    V -->|No| S
+    V -->|Yes| R[Reporter Agent]
+
+    R --> F[Final Incident Report]
+
+    classDef agents fill:#ede9fe,stroke:#8b5cf6,color:#333
+    classDef mcp fill:#dbeafe,stroke:#3b82f6,color:#333
+    classDef data fill:#dcfce7,stroke:#16a34a,color:#333
+
+    class S,SQL,DQ,RAG,C,R agents
+    class MS,MQ,MR mcp
+    class DB,LOG,VDB,KG data
+```
+
+### 2. Technology Integration
+
+| Technology | Application in DataSentinel AI |
+|---|---|
+| MCP Server | Expose SQL, data quality and retrieval tools |
+| MCP Client | Discover and invoke available tools |
+| A2A | Communication and task delegation between independent agents |
+| Agentic RAG | Retrieve relevant logs, procedures and technical documents |
+| ChromaDB | Store embeddings and perform vector similarity search |
+| Knowledge Graph | Represent dependencies between data sources, tables and ETL pipelines |
+| GraphRAG | Enrich document retrieval with graph relationships |
+| ReAct | Alternate between agent decisions, tool actions and observations |
+| LangGraph | Stateful agent orchestration and conditional workflows |
+| Context Management | Manage conversation history, evidence, hypotheses and context budget |
+| Human-in-the-loop | Allow human intervention and approval |
+| Langfuse | Monitor agent execution and LLM traces |
+| DeepEval | Evaluate the quality of agent-generated responses |
+
+### 3. Model Context Protocol (MCP)
+
+#### 3.1. Definition
+
+The Model Context Protocol is a standardized protocol
+that enables AI applications to discover and interact
+with external tools, resources, and services.
+
+In DataSentinel AI, MCP provides a standardized interface
+between AI agents and the underlying data infrastructure.
+
+#### 3.2. Architecture Without MCP
+
+```mermaid
+flowchart TD
+    A[LangGraph Agent]
+    B[Python SQL Tools]
+    C[(SQLite Database)]
+
+    A -->|Direct function call| B
+    B --> C
+
+    classDef agent fill:#ede9fe,stroke:#8b5cf6,color:#333
+    classDef database fill:#dcfce7,stroke:#16a34a,color:#333
+
+    class A agent
+    class C database
+```
+
+Without MCP, the AI agent calls Python functions directly.
+These tools are tightly integrated with the application.
+
+#### 3.3. Architecture With MCP
+
+```mermaid
+flowchart TD
+    A[LangGraph Agent]
+    B[MCP Client]
+    C[MCP Server]
+    D[Python SQL Tools]
+    E[(SQLite Database)]
+
+    A <--> B
+    B <-->|MCP Protocol| C
+    C <--> D
+    D <--> E
+
+    classDef agent fill:#ede9fe,stroke:#8b5cf6,color:#333
+    classDef mcp fill:#dbeafe,stroke:#3b82f6,color:#333
+    classDef database fill:#dcfce7,stroke:#16a34a,color:#333
+
+    class A agent
+    class B,C mcp
+    class E database
+```
+
+With MCP, the agent communicates with a standardized
+server that exposes reusable tools.
+
+This approach separates agent reasoning and orchestration
+from tool implementation and database access.
+
+#### 3.4. Benefits of MCP
+
+| Without MCP | With MCP |
+|---|---|
+| Direct Python function calls | Standardized tool invocation |
+| Application-specific integration | Interoperable integration |
+| Tools tightly coupled to the application | Decoupled tool services |
+| Manual tool configuration | Dynamic tool discovery |
+| Limited external integration | Reusable tools across multiple compatible clients |
+
+#### 3.5. MCP Tool Execution Workflow
+
+Example user question:
+
+> What is the total revenue of the company?
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant A as LangGraph Agent
+    participant C as MCP Client
+    participant S as MCP Server
+    participant D as SQLite Database
+
+    U->>A: What is the total revenue?
+
+    A->>C: Discover available tools
+    C->>S: List tools
+    S-->>C: get_database_schema and execute_sql
+
+    A->>C: Request database schema
+    C->>S: get_database_schema
+    S-->>C: Table definitions
+    C-->>A: Database schema
+
+    A->>C: Execute generated SQL query
+    C->>S: execute_sql
+    S->>D: Read-only SQL query
+    D-->>S: Query results
+    S-->>C: Structured results
+    C-->>A: Investigation results
+
+    A-->>U: Total revenue with explanation
+```
+
+This workflow illustrates how an agent will dynamically
+discover tools, retrieve database information, generate
+SQL queries, and produce evidence-based answers.
+
+### 4. SQL MCP Server
+
+#### 4.1. Objective
+
+Expose existing Python SQL tools through the Model
+Context Protocol without duplicating business logic.
+
+#### 4.2. Exposed Tools
+
+| Tool | Description |
+|---|---|
+| get_database_schema | Returns table structures and foreign key relationships |
+| execute_sql | Executes authorized read-only SQL queries |
+
+The MCP server reuses the SQL tools implemented in:
+
+`tools/sql_tools.py`
+
+#### 4.3. Safety Guardrails
+
+All SQL operations must respect the following restrictions:
+
+- Read-only database connection.
+- Authorized SQL operations.
+- Business table allowlist.
+- Maximum result size.
+- Query execution time limitation.
+- Rejection of database modification queries.
+
+For local development, the server listens only on localhost.
+Additional authentication and authorization controls would
+be required before exposing it to external clients.
+
+#### 4.4. MCP SDK Installation
+
+The implementation uses the official MCP Python SDK v2.
+
+```bash
+pip install "mcp>=2,<3"
+```
+
+#### 4.5. Server Implementation
+
+Server file:
+
+`mcp_servers/sql_server.py`
+
+```python
+from mcp.server import MCPServer
+from tools import sql_tools
+
+mcp = MCPServer("DataSentinel SQL Server")
+
+
+@mcp.tool()
+def get_database_schema() -> dict:
+    """Retrieve the database schema."""
+
+    return sql_tools.get_database_schema()
+
+
+@mcp.tool()
+def execute_sql(query: str, max_rows: int = 100) -> dict:
+    """Execute a read-only SQL query."""
+
+    return sql_tools.execute_sql(query, max_rows)
+
+
+if __name__ == "__main__":
+
+    mcp.run(
+        transport="streamable-http",
+        host="127.0.0.1",
+        port=8001
+    )
+```
+
+#### 4.6. Running the MCP Server
+
+```bash
+python -m mcp_servers.sql_server
+```
+
+Local MCP endpoint:
+
+`http://127.0.0.1:8001/mcp`
+
+The server uses the Streamable HTTP transport.
+
+#### 4.7. MCP Client
+
+The next implementation step consists of developing
+a dedicated MCP client capable of:
+
+- Connecting to the MCP server.
+- Discovering available tools.
+- Retrieving tool descriptions and input schemas.
+- Executing SQL tools.
+- Processing structured results.
+- Handling execution errors.
+
+This client will then be integrated into the first
+LangGraph-powered agent.
+
+### 5. Agent-to-Agent Protocol (A2A)
+
+#### 5.1. Definition
+
+A2A is a protocol designed to enable communication,
+collaboration, and task delegation between independent
+AI agents.
+
+Each agent can expose its capabilities and skills
+through an Agent Card.
+
+#### 5.2. Planned A2A Architecture
+
+```mermaid
+flowchart TD
+    S[Supervisor Agent]
+
+    S <-->|A2A| SQL[SQL Agent]
+    S <-->|A2A| DQ[Data Quality Agent]
+    S <-->|A2A| RAG[RAG Agent]
+
+    SQL --> E[SQL Investigation Results]
+    DQ --> Q[Data Quality Findings]
+    RAG --> D[Documentary Evidence]
+
+    E --> C[Evidence Validation]
+    Q --> C
+    D --> C
+
+    C --> R[Incident Report]
+
+    classDef agent fill:#ede9fe,stroke:#8b5cf6,color:#333
+    classDef result fill:#dcfce7,stroke:#16a34a,color:#333
+
+    class S,SQL,DQ,RAG agent
+    class E,Q,D,R result
+```
+
+The A2A implementation will require independently
+accessible agent services, standardized messages,
+Agent Cards, and task management.
+
+#### 5.3. MCP vs A2A
+
+```mermaid
+flowchart LR
+    subgraph MCP[Model Context Protocol]
+        A[AI Agent] <-->|MCP| T[Tools and Data]
+    end
+
+    subgraph A2A[Agent-to-Agent Protocol]
+        B[Supervisor Agent] <-->|A2A| C[Specialized Agent]
+    end
+```
+
+| Feature | MCP | A2A |
+|---|---|---|
+| Main purpose | Tool and resource integration | Agent collaboration |
+| Communication | AI application to tool server | Between independent agents |
+| Discovery | Tools and resources | Agent Cards and skills |
+| Execution | Tool calls | Task delegation and messages |
+| Role in DataSentinel | Database and retrieval access | Multi-agent investigation |
+
+### 6. ReAct Agent and LangGraph
+
+LangGraph will be used to orchestrate stateful,
+LLM-powered investigation workflows.
+
+The first agent will implement a ReAct-style loop
+that alternates between model decisions,
+tool execution, and observations.
+
+```mermaid
+flowchart TD
+    U[User Question] --> L[LLM Node]
+
+    L --> D{Tool required?}
+
+    D -->|Yes| T[Tool Node]
+    T --> M[MCP Client]
+    M --> S[MCP Server]
+    S --> O[Observation]
+
+    O --> L
+
+    D -->|No| R[Final Answer]
+```
+
+This architecture allows the agent to execute multiple
+tools and adapt its investigation according to the
+retrieved evidence.
+
+### 7. Context and Memory Management
+
+The agent state will track:
+
+- User requests.
+- Conversation history.
+- Investigation hypotheses.
+- Executed tool calls.
+- Retrieved evidence.
+- Intermediate findings.
+- Error messages.
+- Investigation status.
+
+Context summarization and token budget management
+will be introduced to control the amount of information
+provided to the LLM.
+
+### 8. Agentic RAG and Graph-Enhanced Retrieval
+
+The planned retrieval system combines semantic search
+with data lineage and dependency relationships.
+
+```mermaid
+flowchart TD
+    U[Investigation Question] --> A[RAG Agent]
+
+    A --> V[Vector Search]
+    A --> G[Knowledge Graph Search]
+
+    V --> C[(ChromaDB)]
+    G --> K[Data Lineage Graph]
+
+    C --> E[Relevant Documents]
+    K --> L[Related Pipelines and Tables]
+
+    E --> F[Evidence Aggregation]
+    L --> F
+
+    F --> R[Grounded Investigation Result]
+```
+
+The knowledge graph will represent relationships between:
+
+- Data sources.
+- Database tables.
+- ETL pipelines.
+- Business metrics.
+- Data incidents.
+- Technical documentation.
+
+Graph-enhanced retrieval will help the agent identify
+relationships and dependencies that vector similarity
+search alone may not capture.
+
+### 9. Extended Development Roadmap
+
+| Phase | Objective | Status |
+|---|---|---|
+| 1 | Synthetic dataset generation | Completed |
+| 2 | Dataset validation and SQLite integration | Completed |
+| 3 | SQL tools and safety guardrails | In progress |
+| 4 | MCP server and client | In progress |
+| 5 | First LangGraph ReAct agent | Planned |
+| 6 | Anomaly injection and detection | Planned |
+| 7 | Agentic RAG and ChromaDB | Planned |
+| 8 | Context and memory management | Planned |
+| 9 | Knowledge Graph and GraphRAG | Planned |
+| 10 | LangGraph multi-agent orchestration | Planned |
+| 11 | A2A communication and Agent Cards | Planned |
+| 12 | Evaluation, observability and human-in-the-loop | Planned |
+| 13 | FastAPI, Streamlit, Docker and CI/CD | Planned |
+
+### 10. Official Documentation
+
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+- [MCP Python SDK](https://py.sdk.modelcontextprotocol.io/)
+- [A2A Protocol](https://a2a-protocol.org/)
+- [LangGraph](https://reference.langchain.com/python/langgraph/)
+- [LangChain](https://docs.langchain.com/)
+
+### 11. Current Implementation Status
+
+The data generation, data quality validation, and SQLite
+database integration phases have passed eight automated tests.
+
+SQL tool development and MCP integration represent the
+current development phase.
+
+The complete multi-agent architecture, A2A communication,
+and graph-enhanced retrieval are planned capabilities
+that will be implemented and evaluated progressively.
+
 
 
 ## 15. Author
