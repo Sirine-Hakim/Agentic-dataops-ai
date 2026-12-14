@@ -452,6 +452,31 @@ result truncation, and rejection of destructive queries.
 Integrate these tools with an LLM through tool calling,
 allowing an AI agent to generate and execute SQL queries.
 
+## Protocols and Interoperability
+
+DataSentinel AI is designed to integrate standardized
+protocols for interoperable AI systems.
+
+### Model Context Protocol (MCP)
+
+MCP servers will expose SQL, data quality, and retrieval
+tools to AI agents through standardized interfaces.
+
+### Agent-to-Agent Protocol (A2A)
+
+A2A will enable independent agents to discover each other,
+delegate investigations, exchange results, and track tasks.
+
+### Advanced Agent Capabilities
+
+- ReAct agents and tool calling.
+- Stateful orchestration using LangGraph.
+- Context and memory management.
+- Agentic RAG with ChromaDB.
+- Knowledge Graph and graph-enhanced retrieval.
+- Evidence-based validation and self-correction.
+- Human-in-the-loop workflows.
+
 
 ## 15. Author
 
