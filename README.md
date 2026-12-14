@@ -418,6 +418,41 @@ The next step is to import the validated dataset into a
 relational database and develop the tools required by
 the future AI agents.
 
+
+## Phase 4 – SQL Tool Development
+
+### Objective
+
+Provide controlled database access through reusable Python
+tools that will be exposed to future LLM-powered agents.
+
+### Implemented Tools
+
+| Tool | Description |
+|---|---|
+| get_database_schema | Retrieves database structure and relationships |
+| execute_sql | Executes authorized read-only SQL queries |
+
+### Safety Guardrails
+
+- Read-only database connection.
+- SQL operation authorization.
+- Business table allowlist.
+- Result size limitation.
+- Query execution time interruption.
+- Rejection of database modification queries.
+
+### Automated Testing
+
+Five additional tests verify schema retrieval, SQL execution,
+result truncation, and rejection of destructive queries.
+
+### Next Step
+
+Integrate these tools with an LLM through tool calling,
+allowing an AI agent to generate and execute SQL queries.
+
+
 ## 15. Author
 
 Sirine Hakim
