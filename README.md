@@ -1020,6 +1020,39 @@ routing, and recovery after SQL tool errors.
 These tests validate the workflow independently of the
 actual LLM's response quality.
 
+## Incident Simulation and Anomaly Injection
+
+### Objective
+
+Create controlled data incidents with known root
+causes to evaluate autonomous AI investigations.
+
+### Incident INC001 – Missing Payments
+
+- Anomaly type: Missing payment records.
+- Number of affected records: 30.
+- Simulated root cause: ETL payment batch timeout.
+- Evidence: Synthetic ETL logs.
+- Evaluation: Ground truth JSON file.
+
+### Design Decisions
+
+The clean database remains unchanged.
+
+A separate SQLite snapshot is created for each incident,
+allowing reproducible experiments and objective evaluation.
+
+Ground truth is stored separately from operational
+data and is not exposed to the AI agents.
+
+### Incident Generation
+
+Run `python scripts/inject_anomalies.py` to generate
+the incident database, ETL logs and evaluation data.
+
+
+
+
 
 ## Author
 

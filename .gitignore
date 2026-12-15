@@ -231,3 +231,9 @@ data/raw/
 *.db-shm
 *.db-wal
 *.db-journal
+
+
+# Generated incident artifacts
+data/incidents/
+data/logs/
+data/evaluation/
