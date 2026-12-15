@@ -935,8 +935,93 @@ The next development phase focuses on LangGraph orchestration
 and the implementation of the first LLM-powered ReAct agent.
 
 
+## LangGraph SQL ReAct Agent
 
-## 15. Author
+### Objective
+
+Implement an LLM-powered agent capable of autonomous
+SQL tool selection and evidence-based data investigation.
+
+### Technologies
+
+- LangGraph
+- LangChain
+- Ollama
+- Qwen2.5 7B Instruct
+- Model Context Protocol (MCP)
+- SQLite
+
+### Agent Architecture
+
+```mermaid
+flowchart TD
+    A[User Question] --> B[LLM Node - Qwen2.5]
+    B --> C{Tool Calling?}
+    C -->|Yes| D[ToolNode]
+    D --> E[MCP Client]
+    E --> F[MCP Server]
+    F --> G[(SQLite)]
+    G --> H[Tool Result]
+    H --> B
+    C -->|No| I[Final Answer]
+```
+
+### First Successful Execution
+
+**User Question**
+
+How many orders are stored in the database?
+
+**Tool Execution Trace**
+
+1. get_database_schema
+2. execute_sql
+
+**Generated SQL Query**
+
+```sql
+SELECT COUNT(*) AS order_count FROM orders;
+```
+
+**Agent Response**
+
+The database contains 10,000 orders.
+
+### Implemented Capabilities
+
+- Stateful LangGraph orchestration.
+- Conditional routing.
+- LLM-powered tool selection.
+- Autonomous SQL query generation.
+- MCP client-server integration.
+- Local LLM inference.
+- Tool execution tracing.
+- Read-only database access.
+
+### Running the Agent
+
+Start the MCP server:
+
+```bash
+python -m mcp_servers.sql_server
+```
+
+Run the agent in a separate terminal:
+
+```bash
+python -m agents.sql_agent
+```
+
+### Workflow Testing
+
+Deterministic tests cover tool execution, conditional
+routing, and recovery after SQL tool errors.
+
+These tests validate the workflow independently of the
+actual LLM's response quality.
+
+
+## Author
 
 Sirine Hakim
 
