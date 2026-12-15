@@ -917,6 +917,16 @@ and graph-enhanced retrieval are planned capabilities
 that will be implemented and evaluated progressively.
 
 
+### Automated Test Results
+
+17 automated tests successfully passed:
+
+- 5 dataset quality tests.
+- 3 database integrity tests.
+- 5 SQL tool tests.
+- 4 MCP integration tests.
+
+
 
 ## 15. Author
 
