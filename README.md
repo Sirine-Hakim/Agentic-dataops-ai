@@ -1050,7 +1050,60 @@ data and is not exposed to the AI agents.
 Run `python scripts/inject_anomalies.py` to generate
 the incident database, ETL logs and evaluation data.
 
+## Data Quality Agent
 
+The Data Quality Agent performs automated investigations
+of data anomalies using a local LLM, LangGraph, ReAct,
+and dedicated MCP tools.
+
+### Capabilities
+
+- Detection of missing payment records.
+- Identification of financial inconsistencies.
+- Calculation of anomaly rates and affected amounts.
+- Evidence-based investigation reports.
+- Read-only access to isolated incident datasets.
+
+### Investigation workflow
+
+```mermaid
+flowchart TD
+    A[User Investigation Request] --> B[Data Quality Agent]
+    B --> C[Local LLM - Qwen 2.5]
+    C --> D[LangGraph ReAct Workflow]
+    D --> E[Data Quality MCP Server]
+    E --> F[Missing Payments Detection]
+    E --> G[Payment Mismatch Detection]
+    F --> H[(SQLite Incident Database)]
+    G --> H
+    H --> I[Investigation Evidence]
+    I --> D
+    D --> J[Investigation Report]
+```
+
+### Incident INC001 - Investigation Results
+
+| Metric | Result |
+|---|---:|
+| Total orders | 10,000 |
+| Missing payments | 30 |
+| Anomaly rate | 0.3% |
+| Affected amount | EUR 38,598.84 |
+| Payment amount mismatches | 0 |
+
+The underlying root cause requires further investigation
+using ETL logs and operational documentation.
+
+### Automated Testing
+
+- Dataset and database validation.
+- Secure SQL execution.
+- MCP client/server integration.
+- LangGraph workflows with simulated LLM responses.
+- Incident generation and anomaly detection.
+- Data Quality Agent integration tests.
+
+**Current test status: 31 passed.**
 
 
 

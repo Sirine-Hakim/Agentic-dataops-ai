@@ -22,7 +22,7 @@ Rules:
 """
 
 
-def build_sql_graph(model, tools):
+def build_sql_graph(model, tools, system_prompt=SYSTEM_PROMPT):
 
     model_with_tools = model.bind_tools(tools)
 
@@ -30,7 +30,7 @@ def build_sql_graph(model, tools):
 
         response = await model_with_tools.ainvoke(
             [
-                SystemMessage(content=SYSTEM_PROMPT),
+                SystemMessage(content=system_prompt),
                 *state["messages"]
             ]
         )
