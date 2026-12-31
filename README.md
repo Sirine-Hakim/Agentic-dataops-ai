@@ -1105,6 +1105,38 @@ using ETL logs and operational documentation.
 
 **Current test status: 31 passed.**
 
+## Agentic RAG and Root Cause Analysis
+
+The RAG Agent investigates data incidents using local
+embeddings, ChromaDB, MCP, and LangGraph ReAct workflows.
+
+### Features
+
+- Semantic retrieval over ETL logs and operational runbooks.
+- Local embeddings using Nomic Embed Text.
+- Evidence-based root cause analysis.
+- Source citations and remediation recommendations.
+- Separation between investigation and evaluation data.
+
+### Architecture
+
+```mermaid
+flowchart TD
+    A[ETL Logs and Runbooks] --> B[Ollama Embeddings]
+    B --> C[(ChromaDB)]
+    C <--> D[RAG MCP Server]
+    D <--> E[RAG Agent]
+    E --> F[Root Cause Analysis Report]
+```
+
+### Project Results
+
+- 3 operational AI agents: SQL, Data Quality, RAG.
+- 3 MCP servers.
+- 10,000 simulated orders.
+- 30 missing payment records detected.
+- 35 automated tests passed.
+
 
 
 ## Author

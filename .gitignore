@@ -237,3 +237,5 @@ data/raw/
 data/incidents/
 data/logs/
 data/evaluation/
+
+data/chroma/
