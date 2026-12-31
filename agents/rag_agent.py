@@ -37,6 +37,13 @@ Rules:
 - Never execute remediation actions.
 - Do not invent the underlying cause of a timeout.
 - Answer in the user's language.
+
+- Use search_graph_context for investigations involving
+  pipeline dependencies, data lineage and root causes.
+- Use graph relationships to explain incident impacts.
+- Cite retrieved evidence when reporting conclusions.
+- Do not interpret graph relationships alone as proof
+  of causality.
 """
 
 
@@ -59,8 +66,29 @@ def create_rag_tools(client):
 
         return json.dumps(extract_data(result))
 
-    return [search_incident_documents]
+    @tool
+    async def search_graph_context(
+        query: str,
+        top_k: int = 3,
+        max_hops: int = 3
+    ) -> str:
+        """Retrieve incident evidence and related graph entities."""
 
+        result = await client.call_tool(
+            "search_graph_context",
+            {
+                "query": query,
+                "top_k": top_k,
+                "max_hops": max_hops
+            }
+        )
+
+        return json.dumps(extract_data(result))
+
+    return [
+        search_incident_documents,
+        search_graph_context
+    ]
 
 async def main():
 

@@ -1137,6 +1137,40 @@ flowchart TD
 - 30 missing payment records detected.
 - 35 automated tests passed.
 
+## Knowledge Graph and GraphRAG
+
+DataSentinel AI combines semantic retrieval with
+knowledge graph traversal to enrich incident investigations.
+
+### Features
+
+- Directed knowledge graph using NetworkX.
+- Data lineage and relational dependency modeling.
+- Entity and relationship extraction from ETL logs.
+- Graph-enhanced retrieval through MCP.
+- Evidence-based analysis of pipeline failures.
+
+### GraphRAG workflow
+
+```mermaid
+flowchart LR
+    A[Investigation Query] --> B[ChromaDB Retrieval]
+    B --> C[Entity Identification]
+    C --> D[Knowledge Graph Traversal]
+    D --> E[Enriched Context]
+    E --> F[RAG Agent]
+    F --> G[Root Cause Analysis]
+```
+
+### Current Results
+
+- 3 operational AI agents.
+- 3 MCP servers.
+- 10,000 simulated orders.
+- 30 missing payment records detected.
+- Knowledge graph with 11 nodes and 11 relationships.
+- 40 automated tests passed.
+
 
 
 ## Author

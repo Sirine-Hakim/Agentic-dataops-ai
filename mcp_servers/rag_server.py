@@ -1,3 +1,4 @@
+from rag.graph_retriever import graph_retrieval
 from mcp.server import MCPServer
 from rag.vector_store import search_documents
 
@@ -22,6 +23,23 @@ def search_incident_documents(
         "results": results
     }
 
+
+@mcp.tool()
+def search_graph_context(
+    query: str,
+    top_k: int = 3,
+    max_hops: int = 3
+) -> dict:
+    """
+    Retrieve incident evidence using semantic search
+    enriched with knowledge graph relationships.
+    """
+
+    return graph_retrieval(
+        query=query,
+        top_k=top_k,
+        max_hops=max_hops
+    )
 
 if __name__ == "__main__":
 
