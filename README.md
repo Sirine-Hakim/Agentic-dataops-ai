@@ -1171,6 +1171,79 @@ flowchart LR
 - Knowledge graph with 11 nodes and 11 relationships.
 - 40 automated tests passed.
 
+## REST API with FastAPI
+
+DataSentinel AI exposes its multi-agent investigation
+workflow through a REST API built with FastAPI.
+
+The API provides a communication layer between the
+agentic backend and the React/TypeScript frontend.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /health | API health status |
+| GET | /incidents | Available incidents |
+| POST | /investigations | Run a multi-agent investigation |
+| GET | /investigations | Investigation history |
+| GET | /investigations/{run_id} | Investigation details |
+| POST | /investigations/{run_id}/review | Human approval or rejection |
+| GET | /investigations/{run_id}/evaluation | Evaluation metrics |
+
+### Architecture
+
+```mermaid
+flowchart TD
+    UI[React / TypeScript - Planned] --> API[FastAPI]
+    API --> LG[LangGraph Orchestration]
+    LG --> S[Supervisor Agent]
+    S --> SQL[SQL Agent]
+    S --> DQ[Data Quality Agent]
+    S --> RAG[GraphRAG Agent]
+    SQL --> MCP1[SQL MCP Server]
+    DQ --> A2A[A2A Service]
+    A2A --> MCP2[Data Quality MCP Server]
+    RAG --> MCP3[RAG MCP Server]
+    MCP1 --> DB[SQLite]
+    MCP2 --> DB
+    MCP3 --> KB[ChromaDB / Knowledge Graph]
+    SQL --> C[Critic Agent]
+    DQ --> C
+    RAG --> C
+    C --> R[Reporter Agent]
+    R --> H[Human Approval]
+    R --> ST[Investigation Storage]
+```
+
+### Start the REST API
+
+```bash
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Swagger documentation:
+http://127.0.0.1:8000/docs
+
+### Current Evaluation Results
+
+| Metric | Result |
+|--------|--------|
+| Specialized AI agents | 6 |
+| Synthetic orders | 10,000 |
+| Injected anomalies | 30 |
+| Detected anomalies | 30 |
+| Sample precision | 100% (5/5) |
+| Evaluation checks | 5/5 |
+| Incident evaluation score | 100% |
+| Automated tests passed | 66 |
+
+These results were obtained on the synthetic INC001
+incident and do not establish generalization to
+unseen production incidents.
+
+Human approval is required before remediation.
+No corrective action is automatically executed.
 
 
 ## Author

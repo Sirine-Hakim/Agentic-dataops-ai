@@ -234,8 +234,10 @@ data/raw/
 
 
 # Generated incident artifacts
+data/raw/
 data/incidents/
 data/logs/
 data/evaluation/
-
 data/chroma/
+frontend/node_modules/
+frontend/dist/
